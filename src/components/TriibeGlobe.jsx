@@ -61,6 +61,8 @@ const BRANCHES = [
   },
 ];
 
+const RING_DATA = BRANCHES.map(({ lat, lng }) => ({ lat, lng }));
+
 // ── Explicit arc pairs ────────────────────────────────────────────────────────
 const ARCS = [
   { startLat: 56.13, startLng: -106.35, endLat: 37.09, endLng: -95.71  }, // Canada → USA
@@ -254,6 +256,7 @@ export default function TriibeGlobe() {
               polygonSideColor={() => "#051a0d"}
               polygonStrokeColor={() => "#00ff8822"}
               polygonAltitude={0.005}
+              polygonLabel={() => ""}
               htmlElementsData={BRANCHES}
               htmlLat="lat"
               htmlLng="lng"
@@ -271,11 +274,15 @@ export default function TriibeGlobe() {
               arcDashAnimateTime={0}
               arcAltitude={0.25}
               arcOpacity={0.6}
-              ringsData={BRANCHES}
+              ringsData={RING_DATA}
+              ringLat="lat"
+              ringLng="lng"
+              ringLabel={() => ""}
               ringColor={() => "#00ff8866"}
               ringMaxRadius={3}
               ringPropagationSpeed={2}
               ringRepeatPeriod={1000}
+              pointLabel={() => ""}
             />
           </div>
 
@@ -412,7 +419,6 @@ export default function TriibeGlobe() {
                   transform: active ? "scale(1.04)" : "scale(1)",
                 }}
               >
-                <span style={{ fontSize: 15 }}>{branch.flag}</span>
                 {branch.label}
               </button>
             );
