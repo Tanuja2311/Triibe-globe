@@ -107,9 +107,22 @@ export default function TriibeGlobe() {
     if (!controls) return;
     controls.autoRotate      = true;
     controls.autoRotateSpeed = 0.6;
-    const stopRotate = () => { controls.autoRotate = false; };
-    controls.addEventListener("start", stopRotate);
-    return () => controls.removeEventListener("start", stopRotate);
+    controls.enableZoom      = true;
+
+    let isZooming = false;
+
+    const onWheel = () => { isZooming = true; };
+    const onStart = () => { if (!isZooming) controls.autoRotate = false; };
+    const onEnd   = () => { isZooming = false; };
+
+    globeEl.current.renderer().domElement.addEventListener("wheel", onWheel);
+    controls.addEventListener("start", onStart);
+    controls.addEventListener("end",   onEnd);
+    return () => {
+      globeEl.current?.renderer().domElement.removeEventListener("wheel", onWheel);
+      controls.removeEventListener("start", onStart);
+      controls.removeEventListener("end",   onEnd);
+    };
   }, []);
 
   // ── Listen for branch-click events from HTML markers ────────────────────────
@@ -124,10 +137,19 @@ export default function TriibeGlobe() {
   // ── Pill click: fly + open card ─────────────────────────────────────────────
   const handleCountryClick = (branch) => {
     setActiveBranch(branch);
+    const controls = globeEl.current?.controls();
+    if (controls) controls.autoRotate = false;
+
     globeEl.current?.pointOfView(
       { lat: branch.lat, lng: branch.lng, altitude: 2 },
       1000
     );
+
+    setTimeout(() => {
+      if (globeEl.current?.controls()) {
+        globeEl.current.controls().autoRotate = true;
+      }
+    }, 3000);
   };
 
   // ── HTML marker factory ─────────────────────────────────────────────────────
@@ -211,7 +233,7 @@ export default function TriibeGlobe() {
         <div style={{ display: "flex", justifyContent: "center", position: "relative" }}>
           <div
             ref={wrapperRef}
-            style={{ position: "relative", width: 800, height: 600 }}
+            style={{ position: "relative", width: 900, height: 680 }}
           >
             {/* Loading spinner */}
             {loading && (
@@ -243,8 +265,8 @@ export default function TriibeGlobe() {
 
             <Globe
               ref={globeEl}
-              width={800}
-              height={600}
+              width={900}
+              height={680}
               backgroundColor="rgba(0,0,0,0)"
               showAtmosphere={true}
               atmosphereColor={GREEN_GLOW}
@@ -267,13 +289,13 @@ export default function TriibeGlobe() {
               arcStartLng="startLng"
               arcEndLat="endLat"
               arcEndLng="endLng"
-              arcColor={() => "#ffffff44"}
-              arcStroke={0.3}
-              arcDashLength={0.04}
-              arcDashGap={0.04}
-              arcDashAnimateTime={0}
+              arcColor={() => "#ffffff66"}
+              arcStroke={0.4}
+              arcDashLength={0.08}
+              arcDashGap={0.92}
+              arcDashAnimateTime={4000}
               arcAltitude={0.25}
-              arcOpacity={0.6}
+              arcOpacity={0.8}
               ringsData={RING_DATA}
               ringLat="lat"
               ringLng="lng"
